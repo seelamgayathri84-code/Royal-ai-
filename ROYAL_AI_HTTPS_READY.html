@@ -1,0 +1,1439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ROYAL AI — Complete AI Assistant</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Cinzel for Royal branding & Inter for crisp readability -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-main: #2A050A;
+      --bg-secondary: #1B0306;
+      --bg-panel: #380910;
+      --bg-panel-hover: #4A0D16;
+      --border-gold: rgba(212, 175, 55, 0.28);
+      --gold-1: #F9E596;
+      --gold-2: #D4AF37;
+      --gold-3: #996515;
+      --text-main: #FFF8EB;
+      --text-muted: #D8C3A5;
+      --user-bubble: linear-gradient(135deg, #5C0F1A 0%, #3E070F 100%);
+      --ai-bubble: rgba(27, 3, 6, 0.65);
+    }
+
+    body.light-theme {
+      --bg-main: #FDF6EE;
+      --bg-secondary: #F4E6D6;
+      --bg-panel: #FFFFFF;
+      --bg-panel-hover: #F9EFE4;
+      --border-gold: rgba(153, 101, 21, 0.3);
+      --text-main: #2B0A0E;
+      --text-muted: #6E473B;
+      --user-bubble: linear-gradient(135deg, #7A121F 0%, #520A13 100%);
+      --ai-bubble: #FFFFFF;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      font-family: 'Inter', sans-serif;
+      overflow: hidden;
+      height: 100dvh;
+      width: 100vw;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .font-royal { font-family: 'Cinzel', serif; }
+
+    .gold-gradient-bg {
+      background: linear-gradient(135deg, #F9E596 0%, #D4AF37 50%, #A67C00 100%);
+      color: #1F0407;
+    }
+
+    .gold-gradient-bg:hover {
+      filter: brightness(1.06);
+      box-shadow: 0 4px 18px rgba(212, 175, 55, 0.35);
+    }
+
+    .gold-gradient-bg:active { transform: scale(0.97); }
+
+    .gold-text {
+      background: linear-gradient(135deg, #FFF3B0 0%, #D4AF37 55%, #C5921E 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    body.light-theme .gold-text {
+      background: linear-gradient(135deg, #996515 0%, #B8860B 55%, #6B4200 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .royal-panel {
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border-gold);
+    }
+
+    .royal-secondary {
+      background-color: var(--bg-secondary);
+      border-color: var(--border-gold);
+    }
+
+    .user-msg-bubble {
+      background: var(--user-bubble);
+      color: #FFF8EB;
+      border: 1px solid rgba(212, 175, 55, 0.4);
+    }
+
+    .ai-msg-bubble {
+      background: var(--ai-bubble);
+      color: var(--text-main);
+      border: 1px solid var(--border-gold);
+    }
+
+    /* Subtle royal scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(212, 175, 55, 0.3); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(212, 175, 55, 0.55); }
+
+    /* Sidebar drawer animation */
+    #sidebar {
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Markdown styles inside AI messages */
+    .md-content p { margin-bottom: 0.65rem; line-height: 1.65; }
+    .md-content p:last-child { margin-bottom: 0; }
+    .md-content h1, .md-content h2, .md-content h3 {
+      font-family: 'Cinzel', serif;
+      color: #E8C868;
+      font-weight: 700;
+      margin: 0.9rem 0 0.4rem;
+    }
+    body.light-theme .md-content h1,
+    body.light-theme .md-content h2,
+    body.light-theme .md-content h3 { color: #7A121F; }
+    .md-content ul, .md-content ol { margin: 0.4rem 0 0.75rem 1.25rem; }
+    .md-content ul { list-style-type: disc; }
+    .md-content ol { list-style-type: decimal; }
+    .md-content li { margin-bottom: 0.25rem; line-height: 1.55; }
+    .md-content strong { color: #F9E596; font-weight: 600; }
+    body.light-theme .md-content strong { color: #6E0D1A; }
+    .md-content code.inline-code {
+      background: rgba(212, 175, 55, 0.16);
+      color: #F9E596;
+      padding: 0.12rem 0.35rem;
+      border-radius: 0.35rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.88em;
+    }
+    body.light-theme .md-content code.inline-code {
+      background: rgba(122, 18, 31, 0.1);
+      color: #7A121F;
+    }
+    .code-block-wrapper {
+      background: #140204;
+      border: 1px solid rgba(212, 175, 55, 0.32);
+      border-radius: 0.75rem;
+      margin: 0.7rem 0;
+      overflow: hidden;
+    }
+    .code-block-header {
+      background: #230408;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+      padding: 0.4rem 0.75rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.75rem;
+      color: #D4AF37;
+    }
+    .code-block-wrapper pre {
+      margin: 0;
+      padding: 0.85rem;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.84rem;
+      line-height: 1.55;
+      color: #FFF4DC;
+    }
+
+    /* Typing indicator dots */
+    @keyframes royalPulse {
+      0%, 80%, 100% { transform: scale(0.7); opacity: 0.4; }
+      40% { transform: scale(1.1); opacity: 1; }
+    }
+    .typing-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #D4AF37;
+      display: inline-block;
+      animation: royalPulse 1.3s infinite ease-in-out both;
+    }
+    .typing-dot:nth-child(2) { animation-delay: 0.16s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.32s; }
+
+    /* Text size modes */
+    .text-size-sm .md-content, .text-size-sm .user-text { font-size: 0.875rem; }
+    .text-size-md .md-content, .text-size-md .user-text { font-size: 0.96rem; }
+    .text-size-lg .md-content, .text-size-lg .user-text { font-size: 1.08rem; }
+
+    /* Toast notification */
+    #toast {
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+  </style>
+</head>
+<body class="text-size-md flex flex-col">
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebarBackdrop" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-30 hidden md:hidden" onclick="toggleSidebar(false)"></div>
+
+  <div class="flex h-full w-full overflow-hidden relative">
+
+    <!-- ==================== SIDEBAR ==================== -->
+    <aside id="sidebar" class="royal-secondary border-r w-72 sm:w-80 flex-shrink-0 flex flex-col h-full fixed md:static inset-y-0 left-0 z-40 -translate-x-full md:translate-x-0 shadow-2xl md:shadow-none">
+      <!-- Brand Header -->
+      <div class="p-4 flex items-center justify-between border-b" style="border-color: var(--border-gold);">
+        <div class="flex items-center gap-2.5">
+          <!-- Royal Crown Logo SVG -->
+          <div class="w-10 h-10 rounded-xl gold-gradient-bg flex items-center justify-center shadow-lg">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 18l2-11 5 4 3-7 3 7 5-4 2 11H2z"/>
+              <path d="M4 21h16"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="font-royal font-extrabold text-lg leading-none gold-text tracking-wider">ROYAL AI</h1>
+            <p class="text-[11px] opacity-75 mt-0.5" style="color: var(--text-muted);">Imperial Intelligence</p>
+          </div>
+        </div>
+        <button class="md:hidden p-2 rounded-lg hover:bg-white/10" onclick="toggleSidebar(false)" aria-label="Close sidebar">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- New Chat Button -->
+      <div class="p-3">
+        <button onclick="createNewChat()" class="w-full gold-gradient-bg font-semibold py-2.5 px-4 rounded-xl flex items-center justify-center gap-2 shadow-md transition-all">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+          <span>New Royal Chat</span>
+        </button>
+      </div>
+
+      <!-- Search Conversations -->
+      <div class="px-3 pb-2">
+        <div class="relative">
+          <svg class="absolute left-3 top-1/2 -translate-y-1/2 opacity-60" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--text-muted);"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+          <input id="searchInput" type="text" placeholder="Search chats..." oninput="renderChatList()"
+            class="w-full pl-9 pr-3 py-2 text-sm rounded-xl royal-panel focus:outline-none focus:ring-1 focus:ring-[#D4AF37]"
+            style="color: var(--text-main);" />
+        </div>
+      </div>
+
+      <!-- Chat History List -->
+      <div id="chatList" class="flex-1 overflow-y-auto px-2 py-2 space-y-1">
+        <!-- Populated dynamically by JS -->
+      </div>
+
+      <!-- Sidebar Footer: Settings & Help -->
+      <div class="p-3 border-t space-y-1.5" style="border-color: var(--border-gold);">
+        <button onclick="exportCurrentChat()" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm hover:bg-white/10 transition-colors" style="color: var(--text-main);">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>Export Current Chat</span>
+        </button>
+        <button onclick="openModal('settingsModal')" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm hover:bg-white/10 transition-colors" style="color: var(--text-main);">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Settings & Preferences</span>
+        </button>
+        <button onclick="openModal('helpModal')" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm hover:bg-white/10 transition-colors" style="color: var(--text-main);">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <span>Help & About Royal AI</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- ==================== MAIN CHAT AREA ==================== -->
+    <main class="flex-1 flex flex-col h-full w-full min-w-0 relative">
+      <!-- Top App Bar -->
+      <header class="royal-secondary border-b px-3 sm:px-5 py-2.5 flex items-center justify-between flex-shrink-0 z-10" style="border-color: var(--border-gold);">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button onclick="toggleSidebar(true)" class="md:hidden p-2 rounded-xl royal-panel hover:opacity-90" aria-label="Open menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="2.2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+          </button>
+          <div class="min-w-0">
+            <h2 id="activeChatTitle" class="font-royal font-bold text-sm sm:text-base truncate gold-text">New Royal Chat</h2>
+            <div class="flex items-center gap-1.5 text-[11px]" style="color: var(--text-muted);">
+              <span id="statusDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              <span id="statusText">Gemini + Groq • Ready</span>
+            </div>
+            <div id="royalDate" class="text-[10px] mt-1 tracking-wide" style="color: var(--gold-2);"></div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="toggleTheme()" class="p-2 rounded-xl royal-panel hover:opacity-90 transition-opacity" title="Toggle Theme" aria-label="Toggle theme">
+            <svg id="themeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+          </button>
+          <button onclick="openModal('mediaModal')" class="p-2 rounded-xl royal-panel hover:opacity-90" title="Image & video studio" aria-label="Image and video studio">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/><path d="m14 3 7 7"/></svg>
+          </button>
+          <button onclick="createNewChat()" class="sm:hidden p-2 rounded-xl gold-gradient-bg" title="New Chat" aria-label="New chat">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Messages Container -->
+      <div id="messagesContainer" class="flex-1 overflow-y-auto px-3 sm:px-6 py-4 space-y-4">
+        <!-- Welcome screen or messages rendered dynamically -->
+      </div>
+
+      <!-- Bottom Input Area -->
+      <div class="p-3 sm:p-4 border-t flex-shrink-0 royal-secondary" style="border-color: var(--border-gold);">
+        <!-- Attached Image Preview -->
+        <div id="imagePreviewBar" class="hidden max-w-4xl mx-auto mb-2.5 flex items-center gap-2.5 p-2 rounded-xl royal-panel">
+          <img id="imagePreviewThumb" src="" alt="Preview" class="w-12 h-12 rounded-lg object-cover border border-[#D4AF37]/50" />
+          <div class="flex-1 min-w-0">
+            <p id="imagePreviewName" class="text-xs font-medium truncate"></p>
+            <p class="text-[11px] opacity-70" style="color: var(--text-muted);">Ready to send with your message</p>
+          </div>
+          <button onclick="clearAttachment()" class="p-1.5 rounded-lg hover:bg-white/10 text-red-400" aria-label="Remove image">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <!-- Stop Generating / Regenerate Action Bar -->
+        <div id="actionBar" class="max-w-4xl mx-auto mb-2 flex items-center justify-center gap-2 hidden">
+          <button id="stopBtn" onclick="stopGeneration()" class="hidden px-3.5 py-1.5 rounded-full text-xs font-semibold royal-panel border border-red-400/60 text-red-300 flex items-center gap-1.5 shadow">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="4" width="16" height="16" rx="2"/></svg>
+            <span>Stop Generating</span>
+          </button>
+          <button id="regenBtn" onclick="regenerateLastResponse()" class="hidden px-3.5 py-1.5 rounded-full text-xs font-semibold royal-panel flex items-center gap-1.5 hover:opacity-90" style="color: var(--gold-1);">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="2.2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+            <span>Regenerate Response</span>
+          </button>
+        </div>
+
+        <!-- Input Bar -->
+        <div class="max-w-4xl mx-auto flex items-end gap-2 royal-panel rounded-2xl p-2 shadow-lg">
+          <!-- Hidden File Input -->
+          <input id="fileInput" type="file" accept="image/*" class="hidden" onchange="handleFileSelect(event)" />
+
+          <!-- Attachment Button -->
+          <button onclick="document.getElementById('fileInput').click()" class="p-2.5 rounded-xl hover:bg-white/10 transition-colors flex-shrink-0" title="Attach image" aria-label="Attach image">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="2"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+          </button>
+
+          <!-- Voice Input Button -->
+          <button id="voiceBtn" onclick="toggleVoiceInput()" class="p-2.5 rounded-xl hover:bg-white/10 transition-colors flex-shrink-0" title="Voice input" aria-label="Voice input">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+          </button>
+
+          <!-- Message Textarea -->
+          <textarea id="messageInput" rows="1" placeholder="Ask ROYAL AI anything..."
+            class="flex-1 bg-transparent border-0 resize-none focus:outline-none py-2 px-1 text-sm sm:text-base max-h-36 overflow-y-auto"
+            style="color: var(--text-main);"
+            oninput="autoResizeTextarea(this)"
+            onkeydown="handleInputKeydown(event)"></textarea>
+
+          <!-- Send Button -->
+          <button id="sendBtn" onclick="sendMessage()" class="gold-gradient-bg p-2.5 rounded-xl flex-shrink-0 shadow-md transition-all disabled:opacity-40" aria-label="Send message">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          </button>
+        </div>
+        <p class="text-[10px] text-center mt-1.5 opacity-60" style="color: var(--text-muted);">
+          ROYAL AI uses Gemini + Groq free-tier APIs • Chats are saved locally on your device. API keys are session-only.
+        </p>
+      </div>
+    </main>
+  </div>
+
+  <!-- ==================== ROYAL MEDIA STUDIO ==================== -->
+  <div id="mediaModal" class="fixed inset-0 bg-black/75 backdrop-blur-xs z-50 hidden items-center justify-center p-3">
+    <div class="royal-panel rounded-2xl w-full max-w-lg max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="p-4 border-b flex items-center justify-between" style="border-color: var(--border-gold);">
+        <div><h3 class="font-royal font-bold text-lg gold-text">Royal Media Studio</h3><p class="text-xs opacity-70" style="color:var(--text-muted)">Create images and videos with Google AI</p></div>
+        <button onclick="closeModal('mediaModal')" class="p-2 rounded-lg hover:bg-white/10" aria-label="Close media studio">✕</button>
+      </div>
+      <div class="p-4 space-y-3 overflow-y-auto">
+        <div class="grid grid-cols-2 gap-2">
+          <button id="imageModeBtn" onclick="setMediaMode('image')" class="py-2.5 rounded-xl gold-gradient-bg font-semibold">🎨 Image</button>
+          <button id="videoModeBtn" onclick="setMediaMode('video')" class="py-2.5 rounded-xl royal-secondary border" style="border-color:var(--border-gold)">🎬 Video</button>
+        </div>
+        <label class="block text-sm font-semibold" for="mediaPrompt" style="color:var(--gold-1)">Describe what to create</label>
+        <textarea id="mediaPrompt" rows="4" placeholder="A majestic golden tiger in a cinematic royal palace..." class="w-full rounded-xl p-3 royal-secondary border resize-y focus:outline-none" style="border-color:var(--border-gold);color:var(--text-main)"></textarea>
+        <div id="videoOptions" class="hidden grid grid-cols-2 gap-2 text-sm">
+          <label>Aspect ratio<select id="videoAspect" class="w-full mt-1 p-2 rounded-lg royal-secondary border" style="border-color:var(--border-gold);color:var(--text-main)"><option value="16:9">Landscape 16:9</option><option value="9:16">Portrait 9:16</option></select></label>
+          <label>Length<select id="videoDuration" class="w-full mt-1 p-2 rounded-lg royal-secondary border" style="border-color:var(--border-gold);color:var(--text-main)"><option value="5">5 seconds</option><option value="8">8 seconds</option></select></label>
+        </div>
+        <div class="text-xs opacity-75" style="color:var(--text-muted)">Uses the Gemini API key from Settings. Image/video model access, free quotas and billing vary; Veo video generation may require paid access. To keep spending at ₹0, only proceed if your Google account explicitly shows free quota. Keep your key private.</div>
+        <button id="mediaGenerateBtn" onclick="generateRoyalMedia()" class="w-full gold-gradient-bg py-3 rounded-xl font-bold">Generate image</button>
+        <p id="mediaStatus" class="text-sm text-center" style="color:var(--gold-1)"></p>
+        <div id="mediaResult" class="hidden space-y-2"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SETTINGS MODAL ==================== -->
+  <div id="settingsModal" class="fixed inset-0 bg-black/70 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="royal-panel rounded-2xl w-full max-w-md max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="p-4 border-b flex items-center justify-between" style="border-color: var(--border-gold);">
+        <h3 class="font-royal font-bold text-lg gold-text">Royal Settings</h3>
+        <button onclick="closeModal('settingsModal')" class="p-1.5 rounded-lg hover:bg-white/10">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-4 space-y-5 overflow-y-auto text-sm">
+        <!-- Theme Selection -->
+        <div>
+          <label class="font-semibold block mb-2" style="color: var(--gold-1);">Appearance Theme</label>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="setTheme('dark')" id="btnThemeDark" class="py-2.5 px-3 rounded-xl border font-medium transition-all" style="border-color: var(--border-gold);">Royal Red (Dark)</button>
+            <button onclick="setTheme('light')" id="btnThemeLight" class="py-2.5 px-3 rounded-xl border font-medium transition-all" style="border-color: var(--border-gold);">Ivory Gold (Light)</button>
+          </div>
+        </div>
+
+        <!-- Text Size -->
+        <div>
+          <label class="font-semibold block mb-2" style="color: var(--gold-1);">Text Size</label>
+          <div class="grid grid-cols-3 gap-2">
+            <button onclick="setTextSize('sm')" class="py-2 px-3 rounded-xl border royal-secondary text-xs">Small</button>
+            <button onclick="setTextSize('md')" class="py-2 px-3 rounded-xl border royal-secondary text-sm">Medium</button>
+            <button onclick="setTextSize('lg')" class="py-2 px-3 rounded-xl border royal-secondary text-base">Large</button>
+          </div>
+        </div>
+
+        <!-- Voice TTS Toggle -->
+        <div class="flex items-center justify-between p-3 rounded-xl royal-secondary">
+          <div>
+            <p class="font-semibold">Auto-Speak Responses</p>
+            <p class="text-xs opacity-75" style="color: var(--text-muted);">Read AI answers aloud automatically</p>
+          </div>
+          <input id="autoSpeakToggle" type="checkbox" onchange="saveSettings()" class="w-5 h-5 accent-[#D4AF37]" />
+        </div>
+
+        <!-- API Connection Status -->
+        <div class="p-3 rounded-xl royal-secondary space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-semibold">Dual AI Connection</span>
+            <span id="apiStatusBadge" class="text-xs px-2 py-0.5 rounded-full bg-red-500/20 text-red-300 border border-red-400/30">Add API keys</span>
+          </div>
+          <p class="text-xs opacity-75" style="color: var(--text-muted);">
+            Royal AI can use both brains. Auto mode tries Gemini first, then Groq if Gemini is unavailable. API keys stay in this page's memory only and are not saved to chat storage.
+          </p>
+          <div>
+            <label for="providerMode" class="block text-[11px] font-medium mb-1" style="color: var(--gold-1);">AI routing</label>
+            <select id="providerMode" onchange="saveProviderMode()" class="w-full px-2.5 py-2 text-xs rounded-lg royal-panel border" style="color:var(--text-main);border-color:var(--border-gold);background:var(--bg-panel);">
+              <option value="auto">Automatic fallback (Gemini → Groq)</option>
+              <option value="gemini-first">Gemini first</option>
+              <option value="groq-first">Groq first</option>
+            </select>
+          </div>
+          <div>
+            <label for="sessionApiKey" class="block text-[11px] font-medium mb-1" style="color: var(--gold-1);">Gemini API key (session only)</label>
+            <input id="sessionApiKey" type="password" autocomplete="off" placeholder="Paste Gemini key (AIza...)" oninput="sessionApiKey = this.value.replace(/[\s\u200B-\u200D\uFEFF]/g, ''); updateApiStatusBadge();" class="w-full px-2.5 py-2 text-xs rounded-lg royal-panel border focus:outline-none focus:ring-1 focus:ring-[#D4AF37]" style="color:var(--text-main);border-color:var(--border-gold);" />
+            <p class="text-[10px] mt-1" style="color:var(--text-muted);"><a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener" class="underline" style="color:var(--gold-1);">Get a Gemini key</a></p>
+          </div>
+          <div>
+            <label for="sessionGroqApiKey" class="block text-[11px] font-medium mb-1" style="color: var(--gold-1);">Groq API key (session only)</label>
+            <input id="sessionGroqApiKey" type="password" autocomplete="off" placeholder="Paste Groq key (gsk_...)" oninput="sessionGroqApiKey = this.value.replace(/[\s\u200B-\u200D\uFEFF]/g, ''); updateApiStatusBadge();" class="w-full px-2.5 py-2 text-xs rounded-lg royal-panel border focus:outline-none focus:ring-1 focus:ring-[#D4AF37]" style="color:var(--text-main);border-color:var(--border-gold);" />
+            <p class="text-[10px] mt-1" style="color:var(--text-muted);"><a href="https://console.groq.com/keys" target="_blank" rel="noopener" class="underline" style="color:var(--gold-1);">Get a Groq key</a></p>
+          </div>
+          <div class="text-[10px] leading-relaxed p-2 rounded-lg" style="background:rgba(212,175,55,.08);color:var(--text-muted);">
+            ₹0 goal: use only the providers' free quotas and stop if a dashboard shows charges. Free limits can change. A standalone HTML file exposes keys to anyone who can inspect the page; use private personal testing only. For production, put keys on a secure server.
+          </div>
+          <div>
+            <label for="backendProxyUrl" class="block text-[11px] font-medium mb-1" style="color: var(--gold-1);">Optional Gemini backend proxy URL</label>
+            <input id="backendProxyUrl" type="url" placeholder="https://your-worker.workers.dev/generateContent" onchange="saveBackendProxyUrl()" class="w-full px-2.5 py-1.5 text-xs rounded-lg royal-panel border focus:outline-none focus:ring-1 focus:ring-[#D4AF37]" style="color:var(--text-main);border-color:var(--border-gold);" />
+            <p class="text-[10px] mt-1 leading-relaxed" style="color:var(--text-muted);">For Android downloaded HTML (file://), direct Gemini calls may be blocked. Host this page on HTTPS and connect a private backend proxy. Do not paste your Gemini key into a public website.</p>
+          </div>
+        </div>
+
+        <!-- Export All Conversations -->
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="exportCurrentChat()" class="py-2 px-3 rounded-xl royal-secondary border text-xs font-semibold hover:opacity-90" style="border-color: var(--border-gold);">
+            Export Current (.md)
+          </button>
+          <button onclick="exportAllChatsJson()" class="py-2 px-3 rounded-xl royal-secondary border text-xs font-semibold hover:opacity-90" style="border-color: var(--border-gold);">
+            Backup All (.json)
+          </button>
+        </div>
+
+        <!-- Clear All Conversations -->
+        <div class="pt-2 border-t" style="border-color: var(--border-gold);">
+          <button onclick="clearAllChats()" class="w-full py-2.5 rounded-xl bg-red-900/60 hover:bg-red-800/80 border border-red-400/40 text-red-200 font-semibold transition-colors">
+            Clear All Conversations
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== HELP & ABOUT MODAL ==================== -->
+  <div id="helpModal" class="fixed inset-0 bg-black/70 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="royal-panel rounded-2xl w-full max-w-md max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="p-4 border-b flex items-center justify-between" style="border-color: var(--border-gold);">
+        <h3 class="font-royal font-bold text-lg gold-text">About ROYAL AI</h3>
+        <button onclick="closeModal('helpModal')" class="p-1.5 rounded-lg hover:bg-white/10">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-4 space-y-3 overflow-y-auto text-sm leading-relaxed">
+        <p><strong>ROYAL AI</strong> is your personal, mobile-first AI assistant designed with a royal red-and-gold interface and powered by Google's Gemini and Groq's chat API with automatic fallback.</p>
+        <ul class="list-disc pl-5 space-y-1.5" style="color: var(--text-muted);">
+          <li><strong>Persistent History:</strong> All conversations are automatically saved in your browser's local storage.</li>
+          <li><strong>Voice Input & TTS:</strong> Tap the microphone and allow browser microphone permission (Chrome on Android; HTTPS or localhost required), or tap the speaker icon to hear answers.</li>
+          <li><strong>Media Studio:</strong> Image/video generation uses Google AI models and your Gemini key. Free access is not guaranteed; check pricing before use.</li>
+          <li><strong>Live Date:</strong> The date under the chat title follows your device's current local date automatically.</li>
+          <li><strong>Image Analysis:</strong> Tap the paperclip icon to attach photos from your Android phone for AI understanding.</li>
+          <li><strong>Code & Markdown:</strong> Code blocks include one-tap Copy and Download buttons.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== RENAME MODAL ==================== -->
+  <div id="renameModal" class="fixed inset-0 bg-black/70 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="royal-panel rounded-2xl w-full max-w-sm shadow-2xl p-4 space-y-3">
+      <h3 class="font-royal font-bold text-base gold-text">Rename Conversation</h3>
+      <input id="renameInput" type="text" class="w-full px-3 py-2 rounded-xl royal-secondary border focus:outline-none focus:ring-1 focus:ring-[#D4AF37]" style="color: var(--text-main); border-color: var(--border-gold);" />
+      <div class="flex justify-end gap-2">
+        <button onclick="closeModal('renameModal')" class="px-4 py-2 rounded-xl text-sm hover:bg-white/10">Cancel</button>
+        <button onclick="confirmRename()" class="px-4 py-2 rounded-xl text-sm font-semibold gold-gradient-bg">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full royal-panel text-xs font-medium shadow-xl pointer-events-none opacity-0 translate-y-2" style="color: var(--gold-1);"></div>
+
+  <script>
+    // =========================================================================
+    // STATE & STORAGE CONFIGURATION
+    // =========================================================================
+    const STORAGE_KEY = 'royal_ai_chats_v1';
+    const SETTINGS_KEY = 'royal_ai_settings_v1';
+    const GEMINI_MODEL = 'gemini-3.8-flash';
+    const GROQ_MODEL = 'llama-3.3-70b-versatile';
+    const SYSTEM_PROMPT = `You are ROYAL AI, a prestigious, highly intelligent, warm, and capable AI assistant.
+Respond clearly, accurately, and naturally using clean Markdown formatting. Provide well-commented code inside fenced code blocks when asked for programming help.`;
+
+    let chats = [];
+    let activeChatId = null;
+    let settings = { theme: 'dark', textSize: 'md', autoSpeak: false, backendProxyUrl: '', providerMode: 'auto' };
+    let pendingAttachment = null; // { mimeType, data, name, dataUrl }
+    let isGenerating = false;
+    let abortController = null;
+    let renamingChatId = null;
+    let recognition = null;
+    let isListening = false;
+    let sessionApiKey = ''; // Gemini key: session-only
+    let sessionGroqApiKey = ''; // Groq key: session-only
+    let mediaMode = 'image';
+    // =========================================================================
+    // INITIALIZATION
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadSettings();
+      loadChats();
+      if (chats.length === 0) {
+        createNewChat(false);
+      } else {
+        activeChatId = chats[0].id;
+      }
+      renderChatList();
+      renderMessages();
+      setupTouchSwipe();
+      updateRoyalDate();
+      setInterval(updateRoyalDate, 60000);
+    });
+
+    function loadSettings() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY));
+        if (saved) settings = { ...settings, ...saved };
+      } catch (e) {}
+      applySettings();
+    }
+
+    function saveSettings() {
+      settings.autoSpeak = document.getElementById('autoSpeakToggle').checked;
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+      applySettings();
+    }
+
+    function saveProviderMode() {
+      settings.providerMode = document.getElementById('providerMode')?.value || 'auto';
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+      showToast('AI routing preference saved');
+    }
+
+    function saveBackendProxyUrl() {
+      const input = document.getElementById('backendProxyUrl');
+      const raw = (input.value || '').trim();
+      if (raw && !/^https?:\/\//i.test(raw)) {
+        showToast('Proxy URL must start with http:// or https://');
+        return;
+      }
+      settings.backendProxyUrl = raw;
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+      updateApiStatusBadge();
+      showToast(raw ? 'Backend proxy URL saved' : 'Using default Gemini endpoint');
+    }
+
+    function updateApiStatusBadge() {
+      const badge = document.getElementById('apiStatusBadge');
+      if (!badge) return;
+      const hasGemini = !!sessionApiKey;
+      const hasGroq = !!sessionGroqApiKey;
+      if (hasGemini && hasGroq) {
+        badge.textContent = 'Both brains connected';
+        badge.className = 'text-xs px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30';
+      } else if (hasGemini) {
+        badge.textContent = 'Gemini ready • Groq missing';
+        badge.className = 'text-xs px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/30';
+      } else if (hasGroq) {
+        badge.textContent = 'Groq ready • Gemini missing';
+        badge.className = 'text-xs px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/30';
+      } else if (settings.backendProxyUrl) {
+        badge.textContent = 'Gemini proxy set';
+        badge.className = 'text-xs px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30';
+      } else {
+        badge.textContent = 'Add API keys';
+        badge.className = 'text-xs px-2 py-0.5 rounded-full bg-red-500/20 text-red-300 border border-red-400/30';
+      }
+    }
+
+    function applySettings() {
+      document.body.classList.toggle('light-theme', settings.theme === 'light');
+      document.body.classList.remove('text-size-sm', 'text-size-md', 'text-size-lg');
+      document.body.classList.add('text-size-' + settings.textSize);
+      const toggle = document.getElementById('autoSpeakToggle');
+      if (toggle) toggle.checked = !!settings.autoSpeak;
+      const proxyInput = document.getElementById('backendProxyUrl');
+      if (proxyInput) proxyInput.value = settings.backendProxyUrl || '';
+      const providerSelect = document.getElementById('providerMode');
+      if (providerSelect) providerSelect.value = settings.providerMode || 'auto';
+      updateApiStatusBadge();
+    }
+
+    function setTheme(theme) {
+      settings.theme = theme;
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+      applySettings();
+      showToast(theme === 'light' ? 'Ivory Gold theme enabled' : 'Royal Red theme enabled');
+    }
+
+    function toggleTheme() {
+      setTheme(settings.theme === 'dark' ? 'light' : 'dark');
+    }
+
+    function setTextSize(size) {
+      settings.textSize = size;
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+      applySettings();
+      showToast('Text size updated');
+    }
+
+    function loadChats() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (Array.isArray(saved)) chats = saved.filter(c => c && typeof c.id === 'string' && Array.isArray(c.messages)).map(c => ({ ...c, title: String(c.title || 'New Royal Chat'), messages: c.messages.filter(m => m && (m.role === 'user' || m.role === 'model')).map(m => ({ ...m, text: String(m.text || '') })) }));
+      } catch (e) {
+        chats = [];
+      }
+    }
+
+    function saveChats() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(chats));
+      } catch (e) {
+        showToast('Storage full! Consider exporting old chats.');
+      }
+    }
+
+    // =========================================================================
+    // CONVERSATION MANAGEMENT
+    // =========================================================================
+    function createNewChat(shouldRender = true) {
+      const id = 'chat_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+      const newChat = {
+        id,
+        title: 'New Royal Chat',
+        createdAt: Date.now(),
+        messages: []
+      };
+      chats.unshift(newChat);
+      activeChatId = id;
+      saveChats();
+      if (shouldRender) {
+        renderChatList();
+        renderMessages();
+        toggleSidebar(false);
+        document.getElementById('messageInput').focus();
+      }
+    }
+
+    function getActiveChat() {
+      return chats.find(c => c.id === activeChatId) || chats[0] || null;
+    }
+
+    function selectChat(id) {
+      activeChatId = id;
+      renderChatList();
+      renderMessages();
+      toggleSidebar(false);
+    }
+
+    function openRenameModal(id, event) {
+      event.stopPropagation();
+      const chat = chats.find(c => c.id === id);
+      if (!chat) return;
+      renamingChatId = id;
+      document.getElementById('renameInput').value = chat.title;
+      openModal('renameModal');
+    }
+
+    function confirmRename() {
+      const val = (document.getElementById('renameInput').value || '').trim();
+      const chat = chats.find(c => c.id === renamingChatId);
+      if (chat && val) {
+        chat.title = val;
+        saveChats();
+        renderChatList();
+        if (chat.id === activeChatId) {
+          document.getElementById('activeChatTitle').textContent = chat.title;
+        }
+        showToast('Conversation renamed');
+      }
+      closeModal('renameModal');
+    }
+
+    function deleteChat(id, event) {
+      event.stopPropagation();
+      chats = chats.filter(c => c.id !== id);
+      if (chats.length === 0) {
+        createNewChat(false);
+      } else if (activeChatId === id) {
+        activeChatId = chats[0].id;
+      }
+      saveChats();
+      renderChatList();
+      renderMessages();
+      showToast('Conversation deleted');
+    }
+
+    function clearAllChats() {
+      chats = [];
+      createNewChat(false);
+      saveChats();
+      renderChatList();
+      renderMessages();
+      closeModal('settingsModal');
+      showToast('All conversations cleared');
+    }
+
+    function renderChatList() {
+      const list = document.getElementById('chatList');
+      const query = (document.getElementById('searchInput').value || '').toLowerCase().trim();
+      list.innerHTML = '';
+
+      const filtered = chats.filter(c => {
+        if (!query) return true;
+        if (c.title.toLowerCase().includes(query)) return true;
+        return c.messages.some(m => (m.text || '').toLowerCase().includes(query));
+      });
+
+      if (filtered.length === 0) {
+        list.innerHTML = `<p class="text-xs text-center py-6 opacity-60" style="color: var(--text-muted);">No matching conversations</p>`;
+        return;
+      }
+
+      filtered.forEach(chat => {
+        const isActive = chat.id === activeChatId;
+        const item = document.createElement('div');
+        item.className = `group flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl cursor-pointer transition-colors ${isActive ? 'royal-panel shadow' : 'hover:bg-white/5'}`;
+        item.onclick = () => selectChat(chat.id);
+        item.innerHTML = `
+          <div class="flex items-center gap-2.5 min-w-0 flex-1">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="${isActive ? '#D4AF37' : 'currentColor'}" stroke-width="2" class="flex-shrink-0 opacity-80"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            <span class="text-sm truncate ${isActive ? 'font-semibold' : ''}">${escapeHtml(chat.title)}</span>
+          </div>
+          <div class="flex items-center gap-1 opacity-100 md:opacity-0 group-hover:opacity-100 transition-opacity">
+            <button onclick="openRenameModal('${chat.id}', event)" class="p-1 rounded hover:bg-white/10" title="Rename">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+            </button>
+            <button onclick="deleteChat('${chat.id}', event)" class="p-1 rounded hover:bg-white/10 text-red-400" title="Delete">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+            </button>
+          </div>
+        `;
+        list.appendChild(item);
+      });
+    }
+
+    // =========================================================================
+    // RENDER MESSAGES & MARKDOWN
+    // =========================================================================
+    function renderMessages() {
+      const chat = getActiveChat();
+      const container = document.getElementById('messagesContainer');
+      document.getElementById('activeChatTitle').textContent = chat ? chat.title : 'New Royal Chat';
+      container.innerHTML = '';
+
+      if (!chat || chat.messages.length === 0) {
+        container.innerHTML = `
+          <div class="h-full flex flex-col items-center justify-center text-center px-4 py-8 max-w-2xl mx-auto">
+            <div class="w-16 h-16 rounded-2xl gold-gradient-bg flex items-center justify-center shadow-2xl mb-4">
+              <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 18l2-11 5 4 3-7 3 7 5-4 2 11H2z"/>
+                <path d="M4 21h16"/>
+              </svg>
+            </div>
+            <h2 class="font-royal text-2xl sm:text-3xl font-extrabold gold-text mb-2">Welcome to ROYAL AI</h2>
+            <p class="text-sm sm:text-base opacity-80 mb-6" style="color: var(--text-muted);">
+              Your luxurious personal AI assistant. Ask questions, write code, translate languages, analyze images, or brainstorm ideas.
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 w-full text-left">
+              ${[
+                ['Explain Quantum Computing', 'in simple terms with an analogy'],
+                ['Write a Python Script', 'to organize downloaded files by type'],
+                ['Plan a 3-Day Trip', 'to Mysore & Coorg from Bengaluru'],
+                ['Help with Math', 'Solve 3x² - 12x + 9 = 0 step by step']
+              ].map(([title, sub]) => `
+                <button onclick="quickPrompt('${title} ${sub}')" class="royal-panel p-3.5 rounded-2xl hover:border-[#D4AF37] transition-all text-left">
+                  <p class="text-sm font-semibold" style="color: var(--gold-1);">${title}</p>
+                  <p class="text-xs opacity-75 mt-0.5" style="color: var(--text-muted);">${sub}</p>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+        updateActionBar();
+        return;
+      }
+
+      chat.messages.forEach((msg, index) => {
+        const row = document.createElement('div');
+        row.className = `flex w-full max-w-4xl mx-auto ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`;
+
+        if (msg.role === 'user') {
+          row.innerHTML = `
+            <div class="user-msg-bubble rounded-2xl rounded-br-sm px-4 py-3 max-w-[85%] sm:max-w-[75%] shadow-md">
+              ${msg.imageDataUrl ? `<img src="${msg.imageDataUrl}" alt="Uploaded" class="max-h-56 rounded-xl mb-2 border border-[#D4AF37]/40 object-cover" />` : ''}
+              <div class="user-text whitespace-pre-wrap leading-relaxed">${escapeHtml(msg.text)}</div>
+            </div>
+          `;
+        } else {
+          row.innerHTML = `
+            <div class="flex items-start gap-2.5 max-w-[92%] sm:max-w-[85%]">
+              <div class="w-8 h-8 rounded-xl gold-gradient-bg flex items-center justify-center flex-shrink-0 shadow mt-0.5">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 18l2-11 5 4 3-7 3 7 5-4 2 11H2z"/></svg>
+              </div>
+              <div class="ai-msg-bubble rounded-2xl rounded-tl-sm px-4 py-3 shadow-md min-w-0 flex-1">
+                <div class="md-content break-words">${renderMarkdown(msg.text)}</div>
+                <div class="flex items-center gap-3 mt-2.5 pt-2 border-t text-[11px] opacity-80" style="border-color: var(--border-gold); color: var(--text-muted);">
+                  <button onclick="copyTextByIndex(${index})" class="flex items-center gap-1 hover:text-[#D4AF37]">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                    <span>Copy</span>
+                  </button>
+                  <button onclick="speakMessage(${index})" class="flex items-center gap-1 hover:text-[#D4AF37]">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                    <span>Speak</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+        container.appendChild(row);
+      });
+
+      if (isGenerating) {
+        const loader = document.createElement('div');
+        loader.id = 'typingIndicator';
+        loader.className = 'flex w-full max-w-4xl mx-auto justify-start';
+        loader.innerHTML = `
+          <div class="flex items-start gap-2.5">
+            <div class="w-8 h-8 rounded-xl gold-gradient-bg flex items-center justify-center flex-shrink-0 shadow">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 18l2-11 5 4 3-7 3 7 5-4 2 11H2z"/></svg>
+            </div>
+            <div class="ai-msg-bubble rounded-2xl rounded-tl-sm px-4 py-3.5 flex items-center gap-1.5">
+              <span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span>
+            </div>
+          </div>
+        `;
+        container.appendChild(loader);
+      }
+
+      scrollToBottom();
+      updateActionBar();
+    }
+
+    function updateActionBar() {
+      const chat = getActiveChat();
+      const actionBar = document.getElementById('actionBar');
+      const stopBtn = document.getElementById('stopBtn');
+      const regenBtn = document.getElementById('regenBtn');
+
+      const hasModelMsg = chat && chat.messages.some(m => m.role === 'model');
+      if (isGenerating) {
+        actionBar.classList.remove('hidden');
+        stopBtn.classList.remove('hidden');
+        regenBtn.classList.add('hidden');
+      } else if (hasModelMsg) {
+        actionBar.classList.remove('hidden');
+        stopBtn.classList.add('hidden');
+        regenBtn.classList.remove('hidden');
+      } else {
+        actionBar.classList.add('hidden');
+      }
+    }
+
+    function scrollToBottom() {
+      const container = document.getElementById('messagesContainer');
+      requestAnimationFrame(() => { container.scrollTop = container.scrollHeight; });
+    }
+
+    // Lightweight safe Markdown + Code Block parser
+    function renderMarkdown(raw) {
+      if (!raw) return '';
+      const codeBlocks = [];
+      let text = raw.replace(/```(\w*)\n([\s\S]*?)```/g, (_, lang, code) => {
+        const idx = codeBlocks.length;
+        const safeLang = (lang || 'code').toUpperCase();
+        const escapedCode = escapeHtml(code.trim());
+        const encoded = btoa(unescape(encodeURIComponent(code.trim())));
+        codeBlocks.push(`
+          <div class="code-block-wrapper">
+            <div class="code-block-header">
+              <span>${safeLang}</span>
+              <div class="flex items-center gap-2">
+                <button onclick="copyEncodedCode('${encoded}')" class="hover:text-white transition-colors">Copy</button>
+                <button onclick="downloadEncodedCode('${encoded}', '${safeLang.toLowerCase()}')" class="hover:text-white transition-colors">Download</button>
+              </div>
+            </div>
+            <pre><code>${escapedCode}</code></pre>
+          </div>
+        `);
+        return `@@CODE_BLOCK_${idx}@@`;
+      });
+
+      text = escapeHtml(text);
+      // Inline code
+      text = text.replace(/`([^`]+)`/g, '<code class="inline-code">$1</code>');
+      // Headings
+      text = text.replace(/^### (.*)$/gm, '<h3>$1</h3>');
+      text = text.replace(/^## (.*)$/gm, '<h2>$1</h2>');
+      text = text.replace(/^# (.*)$/gm, '<h1>$1</h1>');
+      // Bold & Italic
+      text = text.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+      text = text.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+      // Unordered lists
+      text = text.replace(/(?:^|\n)- (.*)/g, '\n<ul><li>$1</li></ul>').replace(/<\/ul>\n<ul>/g, '\n');
+      // Paragraphs
+      text = text.replace(/\n{2,}/g, '</p><p>');
+      text = `<p>${text.replace(/\n/g, '<br>')}</p>`;
+      // Restore code blocks
+      text = text.replace(/@@CODE_BLOCK_(\d+)@@/g, (_, i) => codeBlocks[Number(i)] || '');
+      return text;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // =========================================================================
+    // GEMINI API INTEGRATION (with Exponential Backoff)
+    // =========================================================================
+    function quickPrompt(text) {
+      document.getElementById('messageInput').value = text;
+      sendMessage();
+    }
+
+    async function sendMessage() {
+      if (isGenerating) return;
+      const input = document.getElementById('messageInput');
+      const text = input.value.trim();
+      if (!text && !pendingAttachment) {
+        showToast('Please enter a message or attach an image');
+        return;
+      }
+
+      const chat = getActiveChat();
+      const userMsg = {
+        role: 'user',
+        text: (text || 'Analyze this image.').slice(0, 8000),
+        imageDataUrl: pendingAttachment ? pendingAttachment.dataUrl : null,
+        imageMimeType: pendingAttachment ? pendingAttachment.mimeType : null,
+        imageBase64: pendingAttachment ? pendingAttachment.data : null
+      };
+
+      // Auto-title new chat from first user prompt
+      if (chat.messages.length === 0) {
+        chat.title = (userMsg.text).slice(0, 32) + (userMsg.text.length > 32 ? '…' : '');
+      }
+
+      chat.messages.push(userMsg);
+      input.value = '';
+      autoResizeTextarea(input);
+      clearAttachment();
+      saveChats();
+      renderChatList();
+      await requestGeminiResponse(chat);
+    }
+
+    async function regenerateLastResponse() {
+      if (isGenerating) return;
+      const chat = getActiveChat();
+      if (!chat || chat.messages.length === 0) return;
+      if (chat.messages[chat.messages.length - 1].role === 'model') {
+        chat.messages.pop();
+      }
+      saveChats();
+      await requestGeminiResponse(chat);
+    }
+
+    async function requestGeminiResponse(chat) {
+      isGenerating = true;
+      abortController = new AbortController();
+      document.getElementById('sendBtn').disabled = true;
+      document.getElementById('statusText').textContent = 'Royal AI is choosing an AI brain…';
+      renderMessages();
+
+      const geminiKey = String(sessionApiKey || '').replace(/[\s\u200B-\u200D\uFEFF]/g, '');
+      const groqKey = String(sessionGroqApiKey || '').replace(/[\s\u200B-\u200D\uFEFF]/g, '');
+      const hasImages = chat.messages.slice(-16).some(m => m.imageBase64 && m.imageMimeType);
+      const geminiAvailable = !!geminiKey || !!settings.backendProxyUrl;
+      const groqAvailable = !!groqKey && !hasImages;
+      const order = settings.providerMode === 'groq-first' ? ['groq', 'gemini'] : ['gemini', 'groq'];
+      if (settings.providerMode === 'gemini-first') order.splice(0, order.length, 'gemini', 'groq');
+      if (settings.providerMode === 'auto') order.splice(0, order.length, 'gemini', 'groq');
+      const providers = order.filter(p => p === 'gemini' ? geminiAvailable : groqAvailable);
+      let replyText = '';
+      let usedProvider = '';
+      const failures = [];
+
+      try {
+        if (!providers.length) {
+          if (hasImages && groqKey && !geminiAvailable) {
+            throw new Error('This message includes an image. Groq text chat cannot read image attachments in this version. Add a Gemini key to use image understanding.');
+          }
+          throw new Error('Add at least one API key in Settings. For automatic fallback, add both Gemini and Groq keys.');
+        }
+
+        for (const provider of providers) {
+          try {
+            document.getElementById('statusText').textContent = `ROYAL AI is trying ${provider === 'gemini' ? 'Gemini' : 'Groq'}…`;
+            if (provider === 'gemini') {
+              const contents = chat.messages.slice(-16).map(m => {
+                const parts = [{ text: m.text || ' ' }];
+                if (m.imageBase64 && m.imageMimeType) parts.push({ inlineData: { mimeType: m.imageMimeType, data: m.imageBase64 } });
+                return { role: m.role, parts };
+              });
+              const apiUrl = settings.backendProxyUrl || `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
+              const headers = { 'Content-Type': 'application/json' };
+              if (!settings.backendProxyUrl) {
+                if (!/^[\x21-\x7E]+$/.test(geminiKey)) throw new Error('Gemini key contains unsupported characters. Paste the key only, without quotes or spaces.');
+                headers['x-goog-api-key'] = geminiKey;
+              }
+              const data = await fetchJsonWithBackoff(apiUrl, { method: 'POST', headers, body: JSON.stringify({ contents, systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] } }), signal: abortController.signal }, 'Gemini');
+              const candidate = data?.candidates?.[0];
+              replyText = candidate?.content?.parts?.map(part => part.text || '').join('').trim() || '';
+              if (!replyText) {
+                const reason = candidate?.finishReason || data?.promptFeedback?.blockReason;
+                throw new Error(reason ? `Gemini did not generate a response (${reason}).` : 'Gemini returned an empty response.');
+              }
+            } else {
+              if (!/^[\x21-\x7E]+$/.test(groqKey)) throw new Error('Groq key contains unsupported characters. Paste the key only, without quotes or spaces.');
+              const messages = [{ role: 'system', content: SYSTEM_PROMPT }, ...chat.messages.slice(-16).map(m => ({ role: m.role === 'model' ? 'assistant' : 'user', content: m.text || ' ' }))];
+              const data = await fetchJsonWithBackoff('https://api.groq.com/openai/v1/chat/completions', {
+                method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${groqKey}` },
+                body: JSON.stringify({ model: GROQ_MODEL, messages, temperature: 0.7, max_tokens: 2048 }), signal: abortController.signal
+              }, 'Groq');
+              replyText = data?.choices?.[0]?.message?.content?.trim() || '';
+              if (!replyText) throw new Error('Groq returned an empty response.');
+            }
+            usedProvider = provider;
+            break;
+          } catch (providerError) {
+            if (providerError.name === 'AbortError') throw providerError;
+            failures.push(`${provider === 'gemini' ? 'Gemini' : 'Groq'}: ${providerError.message || 'request failed'}`);
+          }
+        }
+
+        if (!usedProvider) throw new Error(failures.join(' | ') || 'Both AI providers failed.');
+        document.getElementById('statusText').textContent = `${usedProvider === 'gemini' ? 'Gemini' : 'Groq'} • Ready`;
+      } catch (err) {
+        if (err.name === 'AbortError') replyText = '_Generation stopped by user._';
+        else replyText = `⚠️ **Connection Notice:** ${escapeHtml(err.message || 'Unable to reach ROYAL AI right now.')}`;
+      }
+
+      chat.messages.push({ role: 'model', text: replyText });
+      isGenerating = false;
+      abortController = null;
+      document.getElementById('sendBtn').disabled = false;
+      if (!usedProvider) document.getElementById('statusText').textContent = 'AI connection needs attention';
+      saveChats();
+      renderMessages();
+      if (settings.autoSpeak && replyText && !replyText.startsWith('⚠️')) speakRawText(replyText);
+    }
+
+    async function fetchJsonWithBackoff(url, options, providerName, maxRetries = 1) {
+      let delay = 900;
+      for (let attempt = 0; attempt <= maxRetries; attempt++) {
+        let res;
+        try { res = await fetch(url, options); }
+        catch (err) {
+          if (err?.name === 'AbortError') throw err;
+          if (err && (err.name === 'TypeError' || /failed to fetch|networkerror/i.test(err.message || ''))) {
+            throw new Error(`The browser could not reach ${providerName}. If you opened this downloaded HTML file (file://), Android/Chrome may block the API request. For reliable AI access, host the page on HTTPS and configure the Gemini proxy URL in Settings. Also check internet access and your API key/quota.`);
+          }
+          throw err;
+        }
+        let data = {};
+        try { data = await res.json(); } catch (e) { if (res.ok) throw new Error(`${providerName} returned an invalid response.`); }
+        if (res.ok) return data;
+        const detail = data?.error?.message || data?.error?.code || data?.message || `HTTP ${res.status}`;
+        if (res.status !== 429 && res.status < 500) throw new Error(`${detail} (HTTP ${res.status})`);
+        if (attempt === maxRetries) throw new Error(`${detail} (HTTP ${res.status})`);
+        await new Promise(resolve => setTimeout(resolve, delay));
+        delay *= 2;
+      }
+    }
+
+        function stopGeneration() {
+      if (abortController) {
+        abortController.abort();
+      }
+    }
+
+    // =========================================================================
+    // ATTACHMENTS, VOICE INPUT & TEXT-TO-SPEECH
+    // =========================================================================
+    function handleFileSelect(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      if (!file.type.startsWith('image/')) {
+        showToast('Please select a valid image file');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dataUrl = reader.result;
+        const base64 = dataUrl.split(',')[1];
+        pendingAttachment = {
+          mimeType: file.type,
+          data: base64,
+          name: file.name,
+          dataUrl
+        };
+        document.getElementById('imagePreviewThumb').src = dataUrl;
+        document.getElementById('imagePreviewName').textContent = file.name;
+        document.getElementById('imagePreviewBar').classList.remove('hidden');
+      };
+      reader.readAsDataURL(file);
+      event.target.value = '';
+    }
+
+    function clearAttachment() {
+      pendingAttachment = null;
+      document.getElementById('imagePreviewBar').classList.add('hidden');
+    }
+
+    async function toggleVoiceInput() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        showToast('Voice input is not supported here. Try Chrome on Android.');
+        return;
+      }
+      if (isListening && recognition) { recognition.stop(); return; }
+      try {
+        if (!navigator.mediaDevices?.getUserMedia) throw new Error('Microphone permission requires HTTPS or localhost.');
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        stream.getTracks().forEach(track => track.stop());
+        recognition = new SpeechRecognition();
+        recognition.lang = 'en-IN';
+        recognition.interimResults = false;
+        recognition.maxAlternatives = 1;
+        const btn = document.getElementById('voiceBtn');
+        recognition.onstart = () => { isListening = true; btn.classList.add('bg-red-500/30'); showToast('Listening… Speak now'); };
+        recognition.onresult = (e) => {
+          const transcript = e.results[0][0].transcript;
+          const input = document.getElementById('messageInput');
+          input.value = (input.value ? input.value + ' ' : '') + transcript;
+          autoResizeTextarea(input);
+        };
+        recognition.onerror = (e) => showToast(e.error === 'not-allowed' ? 'Microphone permission was denied' : 'Microphone unavailable: ' + e.error);
+        recognition.onend = () => { isListening = false; btn.classList.remove('bg-red-500/30'); };
+        recognition.start();
+      } catch (err) {
+        showToast(err.message || 'Please allow microphone access in browser settings.');
+      }
+    }
+
+    function updateRoyalDate() {
+      const el = document.getElementById('royalDate');
+      if (!el) return;
+      el.textContent = new Intl.DateTimeFormat(undefined, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date());
+    }
+
+    function setMediaMode(mode) {
+      mediaMode = mode;
+      const imageMode = mode === 'image';
+      document.getElementById('imageModeBtn').className = imageMode ? 'py-2.5 rounded-xl gold-gradient-bg font-semibold' : 'py-2.5 rounded-xl royal-secondary border';
+      document.getElementById('videoModeBtn').className = !imageMode ? 'py-2.5 rounded-xl gold-gradient-bg font-semibold' : 'py-2.5 rounded-xl royal-secondary border';
+      document.getElementById('videoOptions').classList.toggle('hidden', imageMode);
+      document.getElementById('mediaGenerateBtn').textContent = imageMode ? 'Generate image' : 'Generate video';
+      document.getElementById('mediaResult').classList.add('hidden');
+      document.getElementById('mediaStatus').textContent = '';
+    }
+
+    function mediaApiKey() {
+      const key = String(sessionApiKey || '').replace(/[\s\u200B-\u200D\uFEFF]/g, '');
+      if (!key) throw new Error('Add your Gemini API key in Settings first. Media generation uses Google models, not the Groq chat key. Check your Google AI Studio quota and pricing before generating; image/video availability is not guaranteed to be free.');
+      if (!/^[\x21-\x7E]+$/.test(key)) throw new Error('The API key contains unsupported characters.');
+      return key;
+    }
+
+    async function generateRoyalMedia() {
+      const prompt = document.getElementById('mediaPrompt').value.trim();
+      const status = document.getElementById('mediaStatus');
+      const result = document.getElementById('mediaResult');
+      const btn = document.getElementById('mediaGenerateBtn');
+      if (!prompt) { showToast('Enter a description first'); return; }
+      let key;
+      try { key = mediaApiKey(); } catch (e) { status.textContent = e.message; return; }
+      if (!window.confirm('Media generation may use paid Google AI models. Continue only if your Google AI account clearly shows free quota and you accept the possibility of charges. To keep spending at ₹0, choose Cancel if unsure.')) return;
+      btn.disabled = true; result.classList.add('hidden'); result.innerHTML = '';
+      try {
+        if (mediaMode === 'image') {
+          status.textContent = 'Creating your image…';
+          const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent?key=${encodeURIComponent(key)}`, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseModalities: ['TEXT', 'IMAGE'] } })
+          });
+          const data = await response.json();
+          if (!response.ok) throw new Error(data?.error?.message || `Image generation failed (HTTP ${response.status})`);
+          const parts = data?.candidates?.[0]?.content?.parts || [];
+          const imagePart = parts.find(part => part.inlineData?.data);
+          if (!imagePart) throw new Error(parts.map(p => p.text).filter(Boolean).join(' ') || 'No image was returned. Check model access and API billing.');
+          const mime = imagePart.inlineData.mimeType || 'image/png';
+          const src = `data:${mime};base64,${imagePart.inlineData.data}`;
+          const img = document.createElement('img'); img.src = src; img.alt = prompt; img.className = 'w-full rounded-xl border'; img.style.borderColor = 'var(--border-gold)';
+          const a = document.createElement('a'); a.href = src; a.download = `royal-ai-image-${Date.now()}.png`; a.textContent = 'Download image'; a.className = 'inline-block gold-gradient-bg px-4 py-2 rounded-lg font-semibold text-sm';
+          result.append(img, a); status.textContent = 'Image created successfully.';
+        } else {
+          status.textContent = 'Starting video generation… This can take several minutes.';
+          const createRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/veo-3.1-generate-preview:predictLongRunning?key=${encodeURIComponent(key)}`, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ instances: [{ prompt }], parameters: { aspectRatio: document.getElementById('videoAspect').value, sampleCount: 1, durationSeconds: Number(document.getElementById('videoDuration').value) } })
+          });
+          const createData = await createRes.json();
+          if (!createRes.ok) throw new Error(createData?.error?.message || `Video request failed (HTTP ${createRes.status})`);
+          const opName = createData.name;
+          if (!opName) throw new Error('Video service did not return an operation ID.');
+          let op = createData;
+          for (let i = 0; i < 60 && !op.done; i++) {
+            await new Promise(resolve => setTimeout(resolve, 10000));
+            status.textContent = `Generating video… ${Math.min(i + 1, 60) * 10}s elapsed`;
+            const poll = await fetch(`https://generativelanguage.googleapis.com/v1beta/${opName}?key=${encodeURIComponent(key)}`);
+            op = await poll.json();
+            if (!poll.ok) throw new Error(op?.error?.message || 'Could not check video generation status.');
+          }
+          if (!op.done) throw new Error('Video is still processing. Please try again in a few minutes.');
+          if (op.error) throw new Error(op.error.message || 'Video generation failed.');
+          const videoUri = op.response?.generateVideoResponse?.generatedSamples?.[0]?.video?.uri || op.response?.generatedVideos?.[0]?.video?.uri;
+          if (!videoUri) throw new Error('Video finished but no downloadable video URL was returned.');
+          const videoUrl = new URL(videoUri); videoUrl.searchParams.set('key', key);
+          const video = document.createElement('video'); video.src = videoUrl.toString(); video.controls = true; video.playsInline = true; video.className = 'w-full rounded-xl';
+          const a = document.createElement('a'); a.href = videoUrl.toString(); a.download = `royal-ai-video-${Date.now()}.mp4`; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Open / download video'; a.className = 'inline-block gold-gradient-bg px-4 py-2 rounded-lg font-semibold text-sm';
+          result.append(video, a); status.textContent = 'Video generation completed.';
+        }
+        result.classList.remove('hidden');
+      } catch (err) {
+        status.textContent = '⚠ ' + (err.message || 'Generation failed.');
+      } finally { btn.disabled = false; }
+    }
+
+    function speakMessage(index) {
+      const chat = getActiveChat();
+      if (!chat || !chat.messages[index]) return;
+      speakRawText(chat.messages[index].text);
+    }
+
+    function speakRawText(text) {
+      if (!('speechSynthesis' in window)) {
+        showToast('Text-to-speech not supported in this browser');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const clean = text.replace(/```[\s\S]*?```/g, 'Code block omitted.').replace(/[#*_`]/g, '');
+      const utter = new SpeechSynthesisUtterance(clean);
+      utter.rate = 1;
+      utter.pitch = 1;
+      window.speechSynthesis.speak(utter);
+    }
+
+    // =========================================================================
+    // COPY, DOWNLOAD, EXPORT & UI HELPERS
+    // =========================================================================
+    function copyToClipboard(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Copied to clipboard');
+      } catch (e) {
+        showToast('Could not copy text');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function copyTextByIndex(index) {
+      const chat = getActiveChat();
+      if (chat && chat.messages[index]) copyToClipboard(chat.messages[index].text);
+    }
+
+    function copyEncodedCode(encoded) {
+      try {
+        const code = decodeURIComponent(escape(atob(encoded)));
+        copyToClipboard(code);
+      } catch (e) {}
+    }
+
+    function downloadEncodedCode(encoded, lang) {
+      try {
+        const code = decodeURIComponent(escape(atob(encoded)));
+        const extMap = { python: 'py', javascript: 'js', html: 'html', css: 'css', json: 'json', sql: 'sql', cpp: 'cpp', java: 'java' };
+        const ext = extMap[lang] || 'txt';
+        const blob = new Blob([code], { type: 'text/plain;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `royal-ai-snippet.${ext}`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+        showToast('Code snippet downloaded');
+      } catch (e) {}
+    }
+
+    function exportCurrentChat() {
+      const chat = getActiveChat();
+      if (!chat || chat.messages.length === 0) {
+        showToast('No messages to export');
+        return;
+      }
+      let out = `# ${chat.title}\nExported from ROYAL AI\n\n`;
+      chat.messages.forEach(m => {
+        out += `### ${m.role === 'user' ? 'You' : 'ROYAL AI'}\n${m.text}\n\n`;
+      });
+      const blob = new Blob([out], { type: 'text/markdown;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${chat.title.replace(/[^a-z0-9]/gi, '_').toLowerCase()}.md`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showToast('Conversation exported');
+    }
+
+    function exportAllChatsJson() {
+      if (!chats || chats.length === 0) {
+        showToast('No conversations to back up');
+        return;
+      }
+      const payload = JSON.stringify({ exportedAt: new Date().toISOString(), chats }, null, 2);
+      const blob = new Blob([payload], { type: 'application/json;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `royal-ai-backup-${Date.now()}.json`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showToast('All chats backed up as JSON');
+    }
+
+    function autoResizeTextarea(el) {
+      el.style.height = 'auto';
+      el.style.height = Math.min(el.scrollHeight, 144) + 'px';
+    }
+
+    function handleInputKeydown(e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    }
+
+    function toggleSidebar(open) {
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('sidebarBackdrop');
+      if (open) {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
+
+    function setupTouchSwipe() {
+      let startX = 0;
+      document.addEventListener('touchstart', (e) => {
+        startX = e.touches[0].clientX;
+      }, { passive: true });
+      document.addEventListener('touchend', (e) => {
+        const endX = e.changedTouches[0].clientX;
+        const diff = endX - startX;
+        if (startX < 30 && diff > 70) toggleSidebar(true);
+        if (diff < -80) toggleSidebar(false);
+      }, { passive: true });
+    }
+
+    function openModal(id) {
+      const m = document.getElementById(id);
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      toggleSidebar(false);
+    }
+
+    function closeModal(id) {
+      const m = document.getElementById(id);
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.opacity = '1';
+      el.style.transform = 'translate(-50%, 0)';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translate(-50%, 8px)';
+      }, 2200);
+    }
+  </script>
+</body>
+</html>
